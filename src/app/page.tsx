@@ -18,9 +18,24 @@ export default function PlayerPage() {
   const [result, setResult] = useState<{ is_correct: boolean; points_awarded: number } | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
+  // Restore saved player ID, or clear it if the database was reset/truncated
   useEffect(() => {
     const saved = localStorage.getItem(PLAYER_KEY);
-    if (saved) setPlayerId(saved);
+    if (!saved) return;
+
+    supabase
+      .from("players")
+      .select("id")
+      .eq("id", saved)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (data?.id) {
+          setPlayerId(data.id);
+        } else {
+          localStorage.removeItem(PLAYER_KEY);
+          setPlayerId(null);
+        }
+      });
   }, []);
 
   // Reset per-question selection when round or question index changes
