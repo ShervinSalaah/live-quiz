@@ -98,6 +98,21 @@ export default function AdminPage() {
         >
           Start Round 2 Lobby
         </button>
+
+        <button
+  onClick={() => updateState({ round: 1, current_question_index: -1, status: "welcome" })}
+  className="px-4 py-2 rounded-xl bg-neutral-800 border border-neutral-700 text-white"
+>
+  Show Welcome Screen
+</button>
+
+<button
+  onClick={() => updateState({ current_question_index: -1, status: "lobby" })}
+  className="px-4 py-2 rounded-xl bg-yellow-400 text-neutral-950 font-bold"
+>
+  Quiz Time!
+</button>
+
       </div>
     </main>
   );

@@ -5,7 +5,7 @@ export const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
 );
 
-export type GameStatus = "lobby" | "question" | "locked" | "leaderboard";
+export type GameStatus = "welcome" | "lobby" | "question" | "locked" | "leaderboard";
 
 export interface GameState {
   id: number;
