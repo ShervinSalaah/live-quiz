@@ -115,7 +115,7 @@ export default function PlayerPage() {
                 src="/ugap-logo.png"
                 alt="UGAP"
                 onError={() => setLogoMissing(true)}
-                className="h-12 w-12 rounded-2xl object-contain bg-neutral-950 border border-yellow-400/40 p-1.5"
+                className="h-12 w-12 rounded-2xl object-contain bg-white border border-yellow-400/40 p-1.5"
               />
             ) : (
               <div className="h-12 w-12 rounded-2xl bg-yellow-400 text-neutral-950 font-black flex items-center justify-center text-sm">
@@ -216,7 +216,7 @@ export default function PlayerPage() {
           {/* Floating UGAP emblem */}
           <div className="ugap-float relative">
             <div className="absolute -inset-2 rounded-[2rem] bg-yellow-400/25 blur-xl" />
-            <div className="relative w-28 h-28 rounded-[1.85rem] bg-neutral-900 border-2 border-yellow-400/70 p-3 flex items-center justify-center shadow-2xl">
+            <div className="relative w-28 h-28 rounded-[1.85rem] bg-white border-2 border-yellow-400/70 p-3 flex items-center justify-center shadow-2xl">
               {!logoMissing ? (
                 <img
                   src="/ugap-logo.png"

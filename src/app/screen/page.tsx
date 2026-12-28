@@ -21,7 +21,7 @@ function BrandHeader() {
           src="/ugap-logo.png"
           alt="UGAP Logo"
           onError={() => setLogoMissing(true)}
-          className="h-14 w-14 rounded-2xl object-contain bg-neutral-900 border border-yellow-400/50 p-1.5"
+          className="h-14 w-14 rounded-2xl object-contain bg-white border border-yellow-400/50 p-1.5"
         />
       ) : (
         <div className="h-14 w-14 rounded-2xl bg-yellow-400 text-neutral-950 font-black flex items-center justify-center text-lg">
