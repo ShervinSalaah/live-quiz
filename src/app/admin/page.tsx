@@ -4,6 +4,8 @@ import { useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { useGameState } from "@/hooks/useGameState";
 
+const TOTAL_QUESTIONS_PER_ROUND = 10;
+
 const STATUS_LABELS: Record<string, string> = {
   welcome: "Entrance Welcome",
   lobby: "Quiz Time (Waiting)",
@@ -70,12 +72,30 @@ export default function AdminPage() {
       return;
     }
 
-    setStatusMsg(`${label} → Round ${data.round}, Q${Math.max(0, data.current_question_index + 1)}`);
+    const qText =
+      data.current_question_index === 999
+        ? "Podium"
+        : data.current_question_index < 0
+          ? "Ready"
+          : `Q${data.current_question_index + 1}`;
+    setStatusMsg(`${label} → Round ${data.round}, ${qText}`);
   }
 
   const currentRound = game?.round ?? 1;
   const currentIdx = game?.current_question_index ?? -1;
+  const isAtLastQuestion = currentIdx >= TOTAL_QUESTIONS_PER_ROUND - 1 && currentIdx !== 999;
   const nextIdx = currentIdx < 0 || currentIdx === 999 ? 0 : currentIdx + 1;
+  const canGoPrev =
+    (currentIdx > 0 && currentIdx !== 999) ||
+    currentIdx === 999 ||
+    game?.status === "locked" ||
+    game?.status === "leaderboard";
+  const prevIdx =
+    currentIdx === 999
+      ? TOTAL_QUESTIONS_PER_ROUND - 1
+      : currentIdx > 0
+        ? currentIdx - 1
+        : 0;
   const statusLabel = STATUS_LABELS[game?.status ?? "welcome"] ?? game?.status;
 
   return (
@@ -89,37 +109,81 @@ export default function AdminPage() {
             </p>
             <h1 className="text-xl font-black mt-0.5">{statusLabel}</h1>
           </div>
-          <div className="text-right">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              disabled={busy || !canGoPrev}
+              onClick={() =>
+                updateState(
+                  {
+                    current_question_index: prevIdx,
+                    status: "question",
+                    question_started_at: new Date().toISOString(),
+                  },
+                  `Back to Q${prevIdx + 1}`
+                )
+              }
+              title="Go to previous question"
+              className="px-2.5 py-1.5 rounded-full bg-neutral-950 border border-neutral-700 text-xs font-bold text-neutral-300 hover:border-yellow-400/60 hover:text-yellow-400 disabled:opacity-35 cursor-pointer"
+            >
+              ← Prev Q
+            </button>
             <span className="inline-block px-3.5 py-1.5 rounded-full bg-neutral-950 border border-neutral-700 text-sm font-bold text-yellow-400">
-              Round {currentRound} · {currentIdx === 999 ? "End" : currentIdx < 0 ? "Ready" : `Q${currentIdx + 1}`}
+              Round {currentRound} ·{" "}
+              {currentIdx === 999
+                ? "End"
+                : currentIdx < 0
+                  ? "Ready"
+                  : `Q${currentIdx + 1}/${TOTAL_QUESTIONS_PER_ROUND}`}
             </span>
           </div>
         </section>
 
         {/* Primary step-by-step buttons */}
         <section className="grid grid-cols-1 gap-3">
-          <button
-            disabled={busy}
-            onClick={() =>
-              updateState(
-                {
-                  current_question_index: nextIdx,
-                  status: "question",
-                  question_started_at: new Date().toISOString(),
-                },
-                `Opened Question ${nextIdx + 1}`
-              )
-            }
-            className="w-full py-5 px-5 rounded-2xl bg-yellow-400 text-neutral-950 text-left flex items-center justify-between active:scale-[0.99] disabled:opacity-50"
-          >
-            <div>
-              <p className="text-xl font-black">Next Question (Q{nextIdx + 1})</p>
-              <p className="text-sm font-semibold text-neutral-900/80">
-                Shows question on projector &amp; phones
-              </p>
-            </div>
-            <span className="text-2xl font-black">→</span>
-          </button>
+          {isAtLastQuestion ? (
+            <button
+              disabled={busy}
+              onClick={() =>
+                updateState(
+                  { current_question_index: 999, status: "leaderboard" },
+                  `Ended Round ${currentRound}`
+                )
+              }
+              className="w-full py-5 px-5 rounded-2xl bg-yellow-400 text-neutral-950 text-left flex items-center justify-between active:scale-[0.99] disabled:opacity-50"
+            >
+              <div>
+                <p className="text-xl font-black">End Round {currentRound}</p>
+                <p className="text-sm font-semibold text-neutral-900/80">
+                  All 10 questions done · Open Round {currentRound} podium
+                </p>
+              </div>
+              <span className="text-2xl font-black">🏆</span>
+            </button>
+          ) : (
+            <button
+              disabled={busy}
+              onClick={() =>
+                updateState(
+                  {
+                    current_question_index: nextIdx,
+                    status: "question",
+                    question_started_at: new Date().toISOString(),
+                  },
+                  `Opened Question ${nextIdx + 1}`
+                )
+              }
+              className="w-full py-5 px-5 rounded-2xl bg-yellow-400 text-neutral-950 text-left flex items-center justify-between active:scale-[0.99] disabled:opacity-50"
+            >
+              <div>
+                <p className="text-xl font-black">Next Question (Q{nextIdx + 1})</p>
+                <p className="text-sm font-semibold text-neutral-900/80">
+                  Shows question on projector &amp; phones
+                </p>
+              </div>
+              <span className="text-2xl font-black">→</span>
+            </button>
+          )}
 
           <div className="grid grid-cols-2 gap-3">
             <button
