@@ -23,6 +23,27 @@ interface ConfettiPiece {
   alpha: number;
 }
 
+function FullscreenButton({
+  isFullscreen,
+  onToggle,
+}: {
+  isFullscreen: boolean;
+  onToggle: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-pressed={isFullscreen}
+      title={isFullscreen ? "Exit full screen (Esc)" : "Enter full screen"}
+      className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-neutral-900 hover:bg-neutral-800 border border-yellow-400/60 text-sm font-bold text-yellow-400 transition-colors cursor-pointer whitespace-nowrap"
+    >
+      <span aria-hidden="true">{isFullscreen ? "⤢" : "⛶"}</span>
+      <span>{isFullscreen ? "Exit Full Screen" : "Full Screen"}</span>
+    </button>
+  );
+}
+
 function PodiumCelebrationCanvas() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -199,6 +220,7 @@ export default function ProjectorScreen() {
   const [leaders, setLeaders] = useState<LeaderRow[]>([]);
   const [answerCount, setAnswerCount] = useState(0);
   const [playerCount, setPlayerCount] = useState(0);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const [fullUrl, setFullUrl] = useState(
     process.env.NEXT_PUBLIC_QUIZ_URL || "https://live-quiz-dun.vercel.app"
   );
@@ -210,6 +232,28 @@ export default function ProjectorScreen() {
       setFullUrl(window.location.origin);
     }
   }, []);
+
+  useEffect(() => {
+    const syncFullscreen = () => {
+      setIsFullscreen(Boolean(document.fullscreenElement));
+    };
+
+    syncFullscreen();
+    document.addEventListener("fullscreenchange", syncFullscreen);
+    return () => document.removeEventListener("fullscreenchange", syncFullscreen);
+  }, []);
+
+  async function toggleFullscreen() {
+    try {
+      if (!document.fullscreenElement) {
+        await document.documentElement.requestFullscreen();
+      } else {
+        await document.exitFullscreen();
+      }
+    } catch (err) {
+      console.error("Fullscreen toggle failed:", err);
+    }
+  }
 
   const displayUrl = fullUrl.replace(/^https?:\/\//, "").replace(/\/$/, "");
 
@@ -286,9 +330,12 @@ export default function ProjectorScreen() {
 
         <header className="relative z-10 flex flex-wrap items-center justify-between gap-4">
           <BrandHeader />
-          <div className="flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-neutral-900 border border-neutral-700 text-lg font-bold">
-            <span className="h-2.5 w-2.5 rounded-full bg-yellow-400 animate-pulse" />
-            <span>{playerCount} joined</span>
+          <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-neutral-900 border border-neutral-700 text-lg font-bold">
+              <span className="h-2.5 w-2.5 rounded-full bg-yellow-400 animate-pulse" />
+              <span>{playerCount} joined</span>
+            </div>
+            <FullscreenButton isFullscreen={isFullscreen} onToggle={toggleFullscreen} />
           </div>
         </header>
 
@@ -324,9 +371,12 @@ export default function ProjectorScreen() {
       <main className="min-h-screen flex flex-col justify-between bg-neutral-950 text-white p-8 md:p-12">
         <header className="flex flex-wrap items-center justify-between gap-4">
           <BrandHeader />
-          <span className="px-4 py-1.5 rounded-full bg-neutral-900 border border-neutral-700 text-sm font-mono text-neutral-300 whitespace-nowrap">
-            {displayUrl}
-          </span>
+          <div className="flex items-center gap-3">
+            <span className="px-4 py-1.5 rounded-full bg-neutral-900 border border-neutral-700 text-sm font-mono text-neutral-300 whitespace-nowrap">
+              {displayUrl}
+            </span>
+            <FullscreenButton isFullscreen={isFullscreen} onToggle={toggleFullscreen} />
+          </div>
         </header>
 
         <section className="my-auto flex flex-col items-center text-center space-y-6">
@@ -385,9 +435,12 @@ export default function ProjectorScreen() {
 
         <header className="relative z-30 flex flex-wrap items-center justify-between gap-4">
           <BrandHeader />
-          <span className="px-4 py-1.5 rounded-full bg-neutral-900 border border-neutral-700 text-sm font-mono text-neutral-300 whitespace-nowrap">
-            {displayUrl}
-          </span>
+          <div className="flex items-center gap-3">
+            <span className="px-4 py-1.5 rounded-full bg-neutral-900 border border-neutral-700 text-sm font-mono text-neutral-300 whitespace-nowrap">
+              {displayUrl}
+            </span>
+            <FullscreenButton isFullscreen={isFullscreen} onToggle={toggleFullscreen} />
+          </div>
         </header>
 
         <section className="relative z-30 my-auto w-full max-w-5xl mx-auto py-6 space-y-10">
@@ -523,6 +576,7 @@ export default function ProjectorScreen() {
             <span className="text-yellow-400">{answerCount}</span>
             {playerCount > 0 ? ` / ${playerCount}` : ""} locked in
           </span>
+          <FullscreenButton isFullscreen={isFullscreen} onToggle={toggleFullscreen} />
         </div>
       </div>
 

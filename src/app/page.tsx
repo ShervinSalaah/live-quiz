@@ -207,7 +207,7 @@ export default function PlayerPage() {
     setJoinError(null);
     const clean = name.trim();
     if (!clean) {
-      setJoinError("Please enter your name.");
+      setJoinError("Please enter your seat number and name.");
       return;
     }
 
@@ -382,13 +382,13 @@ export default function PlayerPage() {
           </div>
 
           <p className="text-sm text-neutral-300">
-            Enter your name to check in for the New University Entrants Felicitation Ceremony.
+            Enter your seat number and name to check in for the New University Entrants Felicitation Ceremony.
           </p>
 
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Your name (or school + name)"
+            placeholder="Seat Number + Name with initials"
             maxLength={40}
             className="w-full rounded-2xl px-4 py-3.5 text-neutral-950 bg-white text-base font-medium outline-none focus:ring-2 focus:ring-yellow-400"
           />
@@ -473,7 +473,7 @@ export default function PlayerPage() {
               </p>
             </div>
             <p className="text-base text-neutral-100 leading-relaxed">
-              Congratulations on your university selection! Stay tuned until the end—interactive quiz rounds and exciting prizes await our winners.
+              Congratulations on your university selection! Stay tuned until the end. Interactive quiz rounds and exciting prizes await our winners.
             </p>
           </div>
         </section>
